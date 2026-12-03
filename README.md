@@ -1,2 +1,27 @@
-# photon-labs-solar
-Photon Labs: simulador y cotizador de sistemas solares fotovoltaicos (TE1020, caso de estudio: aula escolar)
+# Photon Labs · Simulador y cotizador solar
+
+Página web para diseñar y cotizar un sistema solar fotovoltaico en Culiacán, Sinaloa. El caso de estudio es un **aula escolar**.
+
+**Página en vivo:** https://germanvrs20.github.io/photon-labs-solar/
+
+| | |
+|---|---|
+| Autor | Germán Valenzuela Ruy Sánchez |
+| Matrícula | A01744520 |
+| Grupo | 301 |
+| Materia | TE1020 · Situación problema: de estudiante de ingeniería a consultor en energía solar |
+
+## Qué hace
+
+- Inventario de consumo del aula: equipos, potencia y horas de uso, con energía diaria y mensual.
+- Dimensionamiento de paneles (catálogo Syscom) con las horas solares pico de Culiacán y arreglo en serie y paralelo.
+- Revisión de compatibilidad con un inversor real (voltaje en frío y en calor, corriente y potencia).
+- Banco de baterías con su configuración y la autonomía real para la carga crítica.
+- Catálogo de componentes con marca, modelo, especificaciones, precio, proveedor, enlace y fecha de consulta.
+- Análisis económico con tarifa editable (MXN/kWh): ahorro anual, retorno de inversión, TIR, VPN y LCOE.
+- Vista técnica con curva I-V, cálculo de conductores (NOM-001-SEDE-2012), diagrama unifilar y balance de energía de 24 h.
+- Botón **Generar reporte PDF**: una propuesta de 11 páginas para el cliente, lista para imprimir o guardar como PDF.
+
+## Cómo usarla
+
+Abre la página en vivo, o descarga `index.html` y ábrelo en el navegador. Necesita internet para las fuentes y para la escena 3D (three.js).
