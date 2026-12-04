@@ -614,6 +614,7 @@ table.rank tr.sel button{background:var(--navy);color:#fff;border-color:var(--na
 .pg .sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
 .pg .sig div{border-top:1px solid var(--ink);padding-top:6px}.pg .sig small{display:block;font-size:10px;color:var(--gris)}.pg .sig b{display:block;font-size:12px}.pg .sig span{font-size:10px;color:var(--gris)}
 .pg .pf{position:absolute;left:56px;right:56px;bottom:24px;display:flex;justify-content:space-between;gap:10px;font-size:9.5px;color:var(--gris);border-top:1px solid var(--line);padding-top:7px}
+.pg:not(.cover){min-height:0}
 .pg.cover{display:flex;flex-direction:column}
 .cv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .cv-brand{display:flex;gap:12px;align-items:center}.cv-brand svg{width:46px;height:46px}.cv-brand b{display:block;font-size:22px;letter-spacing:-.02em}.cv-brand span{font-size:11px;color:var(--gris)}
@@ -658,7 +659,7 @@ table.rank tr.sel button{background:var(--navy);color:#fff;border-color:var(--na
 .foot button{background:transparent;border:1px solid var(--line2);color:var(--gris);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12.5px;margin-left:6px}
 .foot button:hover{color:var(--ink);border-color:var(--navy)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}html{scroll-behavior:auto}}
-@page{size:letter;margin:12mm}
+@page{size:letter;margin:14mm 12mm}
 @media print{
   html,body{background:#fff!important;padding:0!important;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -667,11 +668,21 @@ table.rank tr.sel button{background:var(--navy);color:#fff;border-color:var(--na
   #propuesta{margin:0!important}
   #propuesta .wrap{width:auto!important}
   #propuesta .sec-h,#propuesta .prop-bar{display:none!important}
-  .doc{display:block!important}
-  .pg{width:auto!important;max-width:none!important;min-height:251mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 0 30px!important;margin:0!important;break-after:page;page-break-after:always;overflow:visible!important}
-  .pg:last-child{break-after:auto;page-break-after:auto}
-  .pg .pf{left:0;right:0;bottom:0}
-  .pg table tr,.pg .kpis,.pg .rc,.pg .eq,.pg .spk,.pg .checks li{break-inside:avoid;page-break-inside:avoid}
+  .doc{display:block!important;justify-items:normal!important}
+  .doc>.pg{justify-self:stretch!important}
+  /* el reporte fluye: cada sección empieza donde termina la anterior, sin hojas a medio llenar */
+  .pg{width:auto!important;max-width:none!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;break-after:auto;page-break-after:auto;overflow:visible!important}
+  .pg+.pg{margin-top:4mm!important;padding-top:4mm!important;border-top:1px solid #DCD7CC!important}
+  .pg h3{margin:12px 0 6px}
+  .pg ol.refs li{margin:2px 0}
+  .pg .rc+.rlg{break-before:avoid;page-break-before:avoid}
+  .pg .sig{margin-top:16px}
+  .pg.cover{min-height:225mm!important;break-after:page;page-break-after:always}
+  .pg.cover+.pg{margin-top:0!important;padding-top:0!important;border-top:0!important}
+  .pg .rh,.pg .pf{display:none!important}
+  .pg h2,.pg h3{break-after:avoid;page-break-after:avoid}
+  .pg .sh{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+  .pg table tr,.pg .kpis,.pg .rc,.pg .eq,.pg .spk,.pg .checks li,.pg .flowd,.pg .uni,.pg .ins,.pg .rlg,.pg .sig,.pg .cv-art{break-inside:avoid;page-break-inside:avoid}
   .pg a{color:inherit;text-decoration:none}
 }
 </style>
@@ -2498,7 +2509,7 @@ function buildDoc() {
   const tb = (rows, cls = '') => `<table class="t ${cls}"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}</tbody></table>`;
   const tir = $('#fTir').textContent, vpn = $('#fVpn').textContent, lcoe = $('#fLcoe').textContent, pbd = $('#fPbd').textContent, disc = $('#discV').textContent;
   const rh = `<div class="rh"><span>${$('.brand svg').outerHTML}<b>Photon Labs</b></span><span>Propuesta técnico-comercial · ${fo}</span></div>`;
-  const pg = (n, t, lead, body) => `${rh}<h2><span>${String(n).padStart(2, '0')}</span>${t}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${body}`;
+  const pg = (n, t, lead, body) => `${rh}<div class="sh"><h2><span>${String(n).padStart(2, '0')}</span>${t}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}</div>${body}`;
   const loads = S.modo === 'eq' ? [...S.loads].map(l => ({ ...l, e: l.w * l.q * l.h / 1000 })).sort((a, c) => c.e - a.e) : [];
   const top = loads[0], eq = s => `<div class="eq">${s}</div>`;
   const pages = [];
@@ -2573,7 +2584,11 @@ function buildDoc() {
     <h3>Referencias técnicas</h3><ol class="refs"><li>NOM-001-SEDE-2012, Instalaciones eléctricas (utilización). Artículos 210, 240, 250, 310 y 690 (sistemas solares fotovoltaicos).</li><li>Fichas técnicas del fabricante: ${esc(pan.marca)} ${esc(pan.modelo)}; Growatt ${esc(inv.modelo)}${S.bk ? `; ${esc(B.marca)} ${esc(B.modelo)}; Growatt ${esc(INV[2].modelo)}` : ''}.</li><li>Asociación Nacional de Energía Solar (ANES): irradiación promedio en México, ≈ 5.5 kWh/m²·día.</li><li>SEMARNAT (2021): factor de emisión del Sistema Eléctrico Nacional, 0.423 t CO₂/MWh.</li><li>CFE: esquema de medición neta para generación distribuida (contrato de interconexión).</li><li>Villalva, Gazoli y Ruppert (2009): modelado y simulación de paneles fotovoltaicos con el modelo de un diodo. IEEE Transactions on Power Electronics, 24(5).</li></ol>
     <div class="sig"><div><small>Elaboró</small><b>${AUTOR.nombre}</b><span>Matrícula ${AUTOR.mat} · Grupo ${AUTOR.grupo}</span></div><div><small>Revisó</small><b>Director de Photon Labs</b><span>Firma</span></div></div>`));
   const N = pages.length;
-  $('#doc').innerHTML = pages.map((p, i) => `<section class="pg${i ? '' : ' cover'}">${p}<div class="pf"><span>Photon Labs · Cotización preliminar, no es proyecto ejecutivo</span><span>Página ${i + 1} de ${N}</span></div></section>`).join('');
+  $('#doc').innerHTML = pages.map((p, i) => `<section class="pg${i ? '' : ' cover'}">${p}<div class="pf"><span>Photon Labs · Cotización preliminar, no es proyecto ejecutivo</span><span>${i ? `Sección ${i} de ${N - 1}` : 'Portada'}</span></div></section>`).join('');
+  // encabezado y número de página del PDF (márgenes de la hoja impresa)
+  let ps = document.getElementById('pgPrint'); if (!ps) { ps = document.createElement('style'); ps.id = 'pgPrint'; document.head.appendChild(ps); }
+  const mb = "font-family:'Space Grotesk',sans-serif;font-size:8pt;color:#4F6075";
+  ps.textContent = `@page{@top-left{content:"Photon Labs · Propuesta técnico-comercial";${mb};vertical-align:bottom;padding-bottom:2.5mm}@top-right{content:"${fo}";${mb};vertical-align:bottom;padding-bottom:2.5mm}@bottom-left{content:"Cotización preliminar, no es proyecto ejecutivo";${mb};vertical-align:top;padding-top:2.5mm}@bottom-right{content:"Página " counter(page) " de " counter(pages);${mb};vertical-align:top;padding-top:2.5mm}}@page:first{@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}`;
 }
 function printReport() { buildDoc(); const t = document.title; document.title = `Propuesta Photon Labs ${folio()}`; try { window.print(); } catch (e) { /* bloqueado dentro de una vista previa */ } setTimeout(() => { document.title = t; }, 1500); }
 addEventListener('beforeprint', buildDoc);

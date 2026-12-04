@@ -21,7 +21,7 @@ Página web para diseñar y cotizar un sistema solar fotovoltaico en Culiacán, 
 - Análisis económico con tarifa editable (MXN/kWh): ahorro anual, retorno de inversión, TIR, VPN y LCOE.
 - Vista técnica con curva I-V, cálculo de conductores (NOM-001-SEDE-2012), diagrama unifilar y balance de energía de 24 h.
 - «Del curso al sistema»: ley de Ohm, leyes de Kirchhoff, Thévenin y Norton del panel y máxima transferencia de potencia, con los números del diseño.
-- Botón **Generar reporte PDF**: una propuesta de 11 páginas para el cliente, lista para imprimir o guardar como PDF.
+- Botón **Generar reporte PDF**: propuesta técnico-comercial en tamaño carta (9 páginas en el caso del aula), con encabezado, folio y número de página, lista para imprimir o guardar como PDF.
 
 ## Cómo usarla
 
