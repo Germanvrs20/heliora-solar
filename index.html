@@ -606,6 +606,7 @@ table.rank tr.sel button{background:var(--navy);color:#fff;border-color:var(--na
 .pg ol.refs{padding-left:18px;font-size:11px}.pg ol.refs li{margin:4px 0}
 .pg .cat2 small a{color:var(--sil);word-break:break-all}
 .pg .uni.rep{padding:0;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;overflow:hidden}.pg .uni.rep svg{min-width:0}
+.uni.rep text{font-size:13px}.uni.rep text.h{font-size:14px}.uni.rep text.m{font-size:12.5px}.uni.rep text.tiny{font-size:10.5px}.uni.rep text.big{font-size:24px}
 .pg .flowd{display:flex;align-items:stretch;gap:0;margin:4px 0 6px}
 .pg .flowd div{flex:1;border:1px solid var(--line2);border-radius:7px;padding:7px 9px;background:#FAF8F3}
 .pg .flowd b{display:block;font-size:11.5px}.pg .flowd span{font:500 10px var(--mono);color:var(--marco)}
@@ -680,6 +681,8 @@ table.rank tr.sel button{background:var(--navy);color:#fff;border-color:var(--na
   .pg.cover{min-height:225mm!important;break-after:page;page-break-after:always}
   .pg.cover+.pg{margin-top:0!important;padding-top:0!important;border-top:0!important}
   .pg .rh,.pg .pf{display:none!important}
+  .pg tfoot{display:table-row-group}
+  .pg tfoot tr{break-before:avoid;page-break-before:avoid}
   .pg h2,.pg h3{break-after:avoid;page-break-after:avoid}
   .pg .sh{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
   .pg table tr,.pg .kpis,.pg .rc,.pg .eq,.pg .spk,.pg .checks li,.pg .flowd,.pg .uni,.pg .ins,.pg .rlg,.pg .sig,.pg .cv-art{break-inside:avoid;page-break-inside:avoid}
@@ -1249,7 +1252,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function fit(cv) { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c, w, h }; }
 const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > -40 && r.top < innerHeight + 40; };
-function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), Math.max(2400, t.length * 60)); }
 function paint(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); }
 const pyears = pb => pb === null ? '> 25 años' : pb.toFixed(1) + ' años';
 
@@ -1556,7 +1559,7 @@ function renderCatalog() {
 
 /* ================= PROPUESTA ================= */
 function folio() { const s = JSON.stringify([S.tipo, Math.round(R.E * 10), R.nArr, R.inv.id, S.bk, S.panel]); let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const d = new Date(); return `PL-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${(h % 9000 + 1000)}`; }
-$$('#print, [data-pdf]').forEach(bt => bt.addEventListener('click', () => { printReport(); setTimeout(() => toast('Si no se abrió la ventana de impresión, usa Ctrl+P o abre la página desde GitHub Pages'), 700); }));
+$$('#print, [data-pdf]').forEach(bt => bt.addEventListener('click', () => { printReport(); setTimeout(() => toast('Para descargarlo, elige «Guardar como PDF» como destino. Si no se abrió la ventana, usa Ctrl+P.'), 700); })); $$('#print, [data-pdf]').forEach(bt => { bt.title = 'Abre la ventana de impresión: elige «Guardar como PDF» para descargarlo o una impresora para imprimirlo'; });
 function summary() { return `Photon Labs · Folio ${folio()}\n${{ aula: 'Aula escolar', casa: 'Casa', negocio: 'Negocio' }[S.tipo]} · ${R.E.toFixed(1)} kWh/día\nSistema: ${R.nArr} paneles ${R.pan.marca} ${R.pan.w} W (${R.kwp.toFixed(2)} kWp), ${R.nInv} × ${R.inv.marca} ${R.inv.modelo}${S.bk ? `, ${R.nb} baterías ${BAT().marca} ${BAT().kwh} kWh` : ''}\nInversión: ${money(R.inv$)} · Ahorro año 1: ${money(R.a1)} · Retorno: ${pyears(R.pb)}`; }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('Copiado'); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copiado'); } catch (_) { toast('No se pudo copiar'); } ta.remove(); } }
 $('#copy').addEventListener('click', () => copyText(summary()));
@@ -2355,9 +2358,9 @@ function uniSVG(k) {
   const y = 130; let s = `<svg viewBox="0 0 1100 ${H}" role="img" aria-label="Diagrama unifilar del sistema"><g class="u">`;
   // arreglo FV
   s += `<rect x="20" y="78" width="120" height="104" rx="4" class="box"/>`; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = 32 + i * 52, yy = 88 + j * 44; s += `<rect x="${x}" y="${yy}" width="44" height="36" class="pv"/>${ln(x, yy + 36, x + 44, yy)}`; }
-  s += t(80, 66, 'Arreglo FV', { c: 'h' }) + t(80, 202, `${R.ns} × ${R.np}${R.nInv > 1 ? ' × ' + R.nInv : ''} · ${R.kwp.toFixed(2)} kWp`) + t(80, 218, `Voc(${S.tmin} °C) = ${k.vocC.toFixed(0)} V`, { c: 'm' }) + ln(140, 170, 158, 170) + gnd(158, 170);
+  s += t(80, 66, 'Arreglo FV', { c: 'h' }) + t(80, 202, `${R.ns} × ${R.np}${R.nInv > 1 ? ' × ' + R.nInv : ''} · ${R.kwp.toFixed(2)} kWp`) + t(80, 221, `Voc(${S.tmin} °C) = ${k.vocC.toFixed(0)} V`, { c: 'm' }) + ln(140, 170, 158, 170) + gnd(158, 170);
   // tramo CD
-  s += ln(140, y, 300, y) + slashes(212, y, 2) + t(220, y - 16, `2 × ${k.dc.awg} AWG Cu PV`, { c: 'm' }) + t(220, y + 24, `${S.cdL} m · ΔV ${k.dc.pct.toFixed(2)}%`, { c: 'm' });
+  s += ln(140, y, 300, y) + slashes(212, y, 2) + t(220, y - 16, `2 × ${k.dc.awg} AWG Cu PV`, { c: 'm' }) + t(200, y + 24, `${S.cdL} m · ΔV ${k.dc.pct.toFixed(2)}%`, { c: 'm' });
   if (k.fuse) s += `<rect x="160" y="${y - 6}" width="22" height="12" class="box"/>` + t(171, y + 40, `F ${k.fuse} A`, { c: 'm' });
   // desconectador CD + SPD
   s += `<circle cx="300" cy="${y}" r="3.5" class="dot"/>${ln(300, y, 334, y - 20)}<circle cx="340" cy="${y}" r="3.5" class="dot"/>` + t(320, y - 34, 'Desconectador CD', { c: 'h' }) + t(320, y + 24, `${k.dcClass} V · ${k.dcSw} A`, { c: 'm' });
@@ -2373,12 +2376,12 @@ function uniSVG(k) {
   s += ln(815, y + 40, 815, y + 78) + `<circle cx="815" cy="${y + 92}" r="13" class="box"/>${ln(806, y + 83, 824, y + 101)}${ln(824, y + 83, 806, y + 101)}` + t(815, y + 124, 'Cargas', { c: 'm' }) + gnd(845, y + 40);
   // medidor bidireccional y red
   s += ln(850, y, 894, y) + `<circle cx="920" cy="${y}" r="26" class="box"/>` + t(920, y + 4, 'kWh', { c: 'h' }) + t(920, y - 38, 'Medidor', { c: 'h' }) + t(920, y + 44, 'bidireccional', { c: 'm' });
-  s += ln(946, y, 990, y) + `<circle cx="1004" cy="${y}" r="14" class="box"/><circle cx="1026" cy="${y}" r="14" class="box"/>` + t(1015, y - 26, 'Red CFE', { c: 'h' }) + t(1015, y + 32, `${S.vgrid} V`, { c: 'm' }) + t(1020, y + 46, 'medición neta', { c: 'm' });
+  s += ln(946, y, 990, y) + `<circle cx="1004" cy="${y}" r="14" class="box"/><circle cx="1026" cy="${y}" r="14" class="box"/>` + t(1015, y - 26, 'Red CFE', { c: 'h' }) + t(1015, y + 32, `${S.vgrid} V`, { c: 'm' }) + t(1040, y + 50, 'medición neta', { c: 'm' });
   if (bk) { const b = BAT(), yb = 340; s += ln(850, y + 20, 880, y + 20) + ln(880, y + 20, 880, yb) + ln(880, yb, 760, yb);
     s += `<rect x="660" y="${yb - 40}" width="100" height="80" rx="4" class="box"/>${ln(660, yb + 40, 760, yb - 40)}` + t(683, yb - 14, '~', { c: 'big' }) + t(737, yb + 30, '=', { c: 'big' }) + t(710, yb - 50, 'Inversor cargador', { c: 'h' }) + t(710, yb + 58, esc(INV[2].modelo), { c: 'm' });
     s += ln(660, yb, 600, yb) + `<circle cx="600" cy="${yb}" r="3.5" class="dot"/><path d="M570 ${yb} q15 -22 30 0" class="arc"/><circle cx="570" cy="${yb}" r="3.5" class="dot"/>` + t(585, yb - 30, `ITM CD ${k.bt.B} A`, { c: 'm' }) + t(585, yb + 24, `2 × ${k.bt.awg} AWG`, { c: 'm' }) + ln(570, yb, 480, yb);
     s += `<rect x="380" y="${yb - 34}" width="100" height="68" rx="4" class="box"/>` + [0, 1, 2].map(i => ln(400 + i * 22, yb - 14, 400 + i * 22, yb + 14) + ln(408 + i * 22, yb - 7, 408 + i * 22, yb + 7, 'thick')).join('') + t(430, yb - 44, 'Banco LiFePO4', { c: 'h' }) + t(430, yb + 52, `${R.nb} × ${b.kwh} kWh · ${b.v} V`, { c: 'm' });
-    s += ln(760, yb + 20, 800, yb + 20) + `<circle cx="814" cy="${yb + 20}" r="13" class="box"/>${ln(805, yb + 11, 823, yb + 29)}${ln(823, yb + 11, 805, yb + 29)}` + t(814, yb + 52, 'Cargas críticas', { c: 'm' }); }
+    s += ln(760, yb + 20, 800, yb + 20) + `<circle cx="814" cy="${yb + 20}" r="13" class="box"/>${ln(805, yb + 11, 823, yb + 29)}${ln(823, yb + 11, 805, yb + 29)}` + t(832, yb + 25, 'Cargas críticas', { c: 'm', a: 'start' }); }
   return s + '</g></svg>';
 }
 
@@ -2406,6 +2409,7 @@ function renderFlow() {
     const bw = 210, bx0 = X(q.h) + (X(q.h) > w - bw - 30 ? -bw - 10 : 10); c.fillStyle = 'rgba(7,26,54,.92)'; c.fillRect(bx0, m.t + 6, bw, 74); c.fillStyle = '#fff'; c.textAlign = 'left'; lines.forEach((s, i) => c.fillText(s, bx0 + 10, m.t + 24 + i * 16)); }
   return f;
 }
+const lossPct = l => (l * 100 < .05 ? '' : '−') + (l * 100).toFixed(1) + '%';
 function lossBudget(k) {
   const tc = 25 + (S.thot - 25) * .6, items = [[`Temperatura de celda (${tc.toFixed(0)} °C promedio, γ = ${R.pan.bp}%/°C)`, Math.max(0, -R.pan.bp / 100 * (tc - 25))], ['Polvo y suciedad', .03], ['Desajuste entre módulos y tolerancias', .015], [`Cableado CD (ΔV ${k.dc.pct.toFixed(2)}% a plena carga)`, k.dc.pct / 100 * .65], ['Conversión del inversor (η europea ≈ 97.5%)', .025], ['Recorte por potencia del inversor', R.clip], [`Cableado CA (ΔV ${k.ac.pct.toFixed(2)}%)`, k.ac.pct / 100 * .65], ['Disponibilidad y paros', .005]];
   let rem = 1; const rows = items.map(([t, l]) => { const a = rem; rem *= 1 - l; return { t, l, a, b: rem }; });
@@ -2413,7 +2417,7 @@ function lossBudget(k) {
 }
 function renderLoss(k) {
   const lb = lossBudget(k);
-  $('#wf').innerHTML = `<div class="wf-r top"><span>Energía a condiciones de prueba (kWp × HSP)</span><div class="wf-b"><i style="width:100%"></i></div><b>100%</b></div>` + lb.rows.map(r => `<div class="wf-r"><span>${r.t}</span><div class="wf-b"><i style="width:${(r.b * 100).toFixed(2)}%"></i><i class="l" style="left:${(r.b * 100).toFixed(2)}%;width:${((r.a - r.b) * 100).toFixed(2)}%"></i></div><b>−${(r.l * 100).toFixed(1)}%</b></div>`).join('') + `<div class="wf-r end"><span>Factor de desempeño estimado</span><div class="wf-b"><i style="width:${(lb.pr * 100).toFixed(2)}%"></i></div><b>${lb.pr.toFixed(3)}</b></div>`;
+  $('#wf').innerHTML = `<div class="wf-r top"><span>Energía a condiciones de prueba (kWp × HSP)</span><div class="wf-b"><i style="width:100%"></i></div><b>100%</b></div>` + lb.rows.map(r => `<div class="wf-r"><span>${r.t}</span><div class="wf-b"><i style="width:${(r.b * 100).toFixed(2)}%"></i><i class="l" style="left:${(r.b * 100).toFixed(2)}%;width:${((r.a - r.b) * 100).toFixed(2)}%"></i></div><b>${lossPct(r.l)}</b></div>`).join('') + `<div class="wf-r end"><span>Factor de desempeño estimado</span><div class="wf-b"><i style="width:${(lb.pr * 100).toFixed(2)}%"></i></div><b>${lb.pr.toFixed(3)}</b></div>`;
   $('#wfIns').innerHTML = lb.pr >= S.pr ? `El PR que sale de sumar pérdidas (<b>${lb.pr.toFixed(2)}</b>) es mayor que el de diseño (<b>${S.pr.toFixed(2)}</b>): el número de paneles queda del lado seguro.` : `El PR estimado (<b>${lb.pr.toFixed(2)}</b>) es menor que el de diseño (<b>${S.pr.toFixed(2)}</b>): conviene bajar el PR en la pestaña Paneles o reducir pérdidas.`;
   return lb;
 }
@@ -2575,7 +2579,7 @@ function buildDoc() {
     `<div class="uni rep">${uniSVG(k)}</div>
     <table class="t"><thead><tr><th>Tramo</th><th class="n">I diseño</th><th class="n">Conductor Cu</th><th class="n">Caída ΔV</th><th>Protección</th></tr></thead><tbody><tr><td>Cadena → inversor (CD), ${S.cdL} m</td><td class="n">${k.dcI.toFixed(1)} A</td><td class="n">${k.dc.awg} AWG</td><td class="n">${k.dc.pct.toFixed(2)}%</td><td>${k.fuse ? 'Fusible gPV ' + k.fuse + ' A' : 'Sin fusible (≤ 2 cadenas por MPPT)'}</td></tr><tr><td>Inversor → centro de carga (CA), ${S.caL} m</td><td class="n">${(1.25 * k.acIn).toFixed(1)} A</td><td class="n">${k.ac.awg} AWG</td><td class="n">${k.ac.pct.toFixed(2)}%</td><td>Termomagnético 2P ${k.acB} A</td></tr>${k.bt ? `<tr><td>Baterías → inversor cargador, ${S.btL} m</td><td class="n">${(1.25 * k.bt.I).toFixed(1)} A</td><td class="n">${k.bt.awg} AWG</td><td class="n">${k.bt.pct.toFixed(2)}%</td><td>Interruptor CD ${k.bt.B} A</td></tr>` : ''}<tr><td>Tierra física de equipos</td><td></td><td class="n">${k.gnd} AWG</td><td></td><td>Electrodo de 3 m, ≤ 25 Ω</td></tr></tbody></table>
     ${eq(`I_diseño CD = 1.25 × 1.25 × Isc = ${k.dcI.toFixed(1)} A      I_diseño CA = 1.25 × P_inv / V = 1.25 × ${inv.kw * 1000} / ${S.vgrid} = ${(1.25 * k.acIn).toFixed(1)} A\nΔV = 2·L·I·R/1000 · pérdidas en conductores a plena carga = ${fmt(k.loss)} W (${k.lossPct.toFixed(2)}%) · caída total ${k.dvTot.toFixed(2)}% ≤ 3%`)}
-    <h3>Balance de pérdidas</h3>${tb(lb.rows.map(r => [esc(r.t), '−' + (r.l * 100).toFixed(1) + '%']).concat([['<b>Factor de desempeño estimado</b>', `<b>${lb.pr.toFixed(3)}</b>`]]), 'sm')}`));
+    <h3>Balance de pérdidas</h3>${tb(lb.rows.map(r => [esc(r.t), lossPct(r.l)]).concat([['<b>Factor de desempeño estimado</b>', `<b>${lb.pr.toFixed(3)}</b>`]]), 'sm')}`));
   // 11. Anexo C: catálogo y referencias
   const link = u => u ? `<a href="${u}">${esc(u.replace(/^https?:\/\//, ''))}</a>` : '—';
   const cat = [[`${pan.marca} ${pan.modelo} (${pan.sku || ''})`, `Pallet de ${pan.pcs || 1}`, money(pan.price), pan.url], [`${inv.marca} ${inv.modelo}`, `${R.nInv} pieza${R.nInv > 1 ? 's' : ''}`, money(inv.price), inv.url]].concat(S.bk ? [[`${B.marca} ${B.modelo}`, `${R.nbNeed} pieza${R.nbNeed > 1 ? 's' : ''}`, money(B.price), B.url], [`${INV[2].marca} ${INV[2].modelo}`, '1 pieza', money(INV[2].price), INV[2].url]] : []);
