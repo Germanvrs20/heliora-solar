@@ -1,8 +1,8 @@
-# Photon Labs · Simulador y cotizador solar
+# Heliora · Simulador y cotizador solar
 
 Página web para diseñar y cotizar un sistema solar fotovoltaico en Culiacán, Sinaloa. El caso de estudio es un **aula escolar**.
 
-**Página en vivo:** https://germanvrs20.github.io/photon-labs-solar/
+**Página en vivo:** https://germanvrs20.github.io/heliora-solar/
 
 | | |
 |---|---|
@@ -10,6 +10,7 @@ Página web para diseñar y cotizar un sistema solar fotovoltaico en Culiacán, 
 | Matrícula | A01744520 |
 | Grupo | 301 |
 | Materia | TE1020 · Análisis de Circuitos Eléctricos |
+| Empresa | Consultoría para Photon Labs S.A. de C.V. (situación problema) |
 
 ## Qué hace
 
